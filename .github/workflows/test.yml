@@ -1,0 +1,41 @@
+name: Test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  unit:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.11", "3.14"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -Werror -m unittest discover -s tests -v
+      - run: python scripts/build_zipapp.py
+      - run: python -I dist/agent-file-check.pyz examples/clean --fail-on info
+      - run: python -I dist/agent-file-check.pyz examples/conflict -f html -o demo.report.html --fail-on never
+      - run: python -I dist/agent-file-check.pyz . --fail-on warning
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install .
+      - run: agent-file-check examples/clean
+      - run: node tests/filters.cjs
+      - name: Exercise the composite action
+        uses: ./
+        with:
+          root: examples/clean
+          fail-on: info
