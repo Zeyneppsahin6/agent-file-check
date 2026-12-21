@@ -1,0 +1,5 @@
+---
+description: Service checks
+alwaysApply: true
+---
+Before publishing run `python scripts/validate.py`.
