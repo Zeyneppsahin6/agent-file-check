@@ -1,0 +1,7 @@
+- id: agent-file-check
+  name: Agent File Check
+  description: Inspect coding-agent instructions in the repository root.
+  entry: agent-file-check
+  language: python
+  pass_filenames: false
+  files: '^(AGENTS(\.override)?\.md|CLAUDE\.md|copilot-instructions\.md|\.cursorrules|\.cursor/rules/.*|\.claude/.*|\.github/(copilot-instructions\.md|instructions/.*)|global\.json|package\.json|pyproject\.toml|\.nvmrc|\.node-version|\.python-version|.*[Mm]akefile|.*lock.*)$'

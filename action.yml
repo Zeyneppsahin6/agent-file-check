@@ -1,0 +1,33 @@
+name: Agent File Check
+description: Check coding-agent instructions for conflicting requirements and stale references.
+author: Agent File Check contributors
+branding:
+  icon: check-circle
+  color: green
+inputs:
+  root:
+    description: Repository root relative to the GitHub workspace
+    required: false
+    default: "."
+  fail-on:
+    description: Minimum severity (error, warning, info, never)
+    required: false
+    default: error
+  baseline:
+    description: Optional path to a previous JSON report
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Check agent instructions
+      shell: bash
+      env:
+        AFC_ROOT: ${{ inputs.root }}
+        AFC_LEVEL: ${{ inputs.fail-on }}
+        AFC_BASELINE: ${{ inputs.baseline }}
+      run: |
+        set -euo pipefail
+        opts=(--format github --fail-on "$AFC_LEVEL")
+        if [[ -n "$AFC_BASELINE" ]]; then opts+=(--baseline "$AFC_BASELINE"); fi
+        python -I "$GITHUB_ACTION_PATH/scripts/run_action.py" "${opts[@]}" -- "$AFC_ROOT"
