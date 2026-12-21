@@ -106,6 +106,14 @@ def main(argv=None) -> int:
             report["summary"] = {k: sum(r["level"] == k for r in report["findings"]) for k in LEVELS}
         content = format_report(report, args.format)
         if args.output:
+            # A dangling Windows symlink can redirect an exclusive create.
+            # Check the directory entry itself, then still use exclusive mode.
+            try:
+                args.output.lstat()
+            except FileNotFoundError:
+                pass
+            else:
+                raise FileExistsError
             with args.output.open("x", encoding="utf-8", newline="\n") as stream:
                 stream.write(content)
         else:
