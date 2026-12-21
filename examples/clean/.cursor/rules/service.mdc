@@ -1,0 +1,5 @@
+---
+description: Service checks
+alwaysApply: true
+---
+Use .NET SDK 8 and run `dotnet test` before publishing.
